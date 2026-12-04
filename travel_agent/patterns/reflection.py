@@ -27,22 +27,24 @@ def create_reflection_agent(
         ),
     )
 
-    def review_available(context: RunContextWrapper[set[str] | None], _: Agent) -> bool:
+    def prepare_review_context(
+        context: RunContextWrapper[set[str] | None], _: Agent
+    ) -> bool:
         if context.context is None:
             context.context = set()
-        return "travel_draft_review" not in context.context
+        return True
 
     review = critic.as_tool(
         "review_draft",
         "Проверить черновик. Передай текущий запрос, известные условия, "
         "существенные результаты поиска и черновик целиком.",
-        is_enabled=review_available,
+        is_enabled=prepare_review_context,
         max_turns=1,
     )
 
     async def review_once(context: ToolContext[set[str]], arguments: str) -> str:
         if "travel_draft_review" in context.context:
-            return "Проверка уже запущена. Учти замечания и верни итоговый ответ."
+            return "Лимит проверки исчерпан. Учти замечания и верни итоговый ответ."
         context.context.add("travel_draft_review")
         return await review.on_invoke_tool(context, arguments)
 

@@ -94,6 +94,7 @@ class HomeworkPatternTests(unittest.IsolatedAsyncioTestCase):
                 _call("review_draft", "duplicate", "Повторная проверка."),
             ),
             _message("Укажи, за скольких путешественников дана цена."),
+            _response(_call("review_draft", "later", "Ещё одна проверка черновика.")),
             _message("500 € на двоих."),
             _response(_call("review_draft", "next", "Черновик для новых дат.")),
             _message("Замечаний нет."),
@@ -111,9 +112,10 @@ class HomeworkPatternTests(unittest.IsolatedAsyncioTestCase):
             )
 
         calls = self.model.get_response.await_args_list
-        self.assertEqual(len(calls), 6)
+        self.assertEqual(len(calls), 7)
         self.assertIn("Укажи, за скольких", str(calls[2].kwargs["input"]))
-        self.assertIn("Поездка на двоих", str(calls[3].kwargs["input"]))
+        self.assertIn("Лимит проверки исчерпан", str(calls[3].kwargs["input"]))
+        self.assertIn("Поездка на двоих", str(calls[4].kwargs["input"]))
         self.assertEqual(first.final_output, "500 € на двоих.")
         self.assertEqual(second, "По новым датам 520 € на двоих.")
 
